@@ -48,17 +48,34 @@ tables below links to the file holding its full table.
 | What | Result | Control (what the shortcut does) |
 |---|---|---|
 | [Injected schema/content changes](results/schema_mutations.md) (65 mutations of real payloads, 3 sources) | **53/53** harmful rejected, 12/12 harmless accepted, **0 bad rows** stored | a naive loader stores **675 wrong values** |
-| [Tenant isolation](results/tenancy.md) (6 tenants, 20k concurrent requests, 829k rows checked) | **0 leaks** | session-level `SET` without a transaction: **6,884 leaks**, incl. 25 conversions written under the wrong tenant |
+| [Tenant isolation](results/tenancy.md) (6 tenants, 20k concurrent requests, 829k rows checked) | **0 leaks** | session-level `SET` without a transaction: **4,584 leaks** (6,884 in an earlier run), incl. 19 conversions written under the wrong tenant |
 | [As-of after restatements](results/asof.md) (150 restating ingests; 3,000 point + 500 conversion queries at random and boundary instants) | **0 wrong answers** | — |
 | [As-of repeatability with an ingest in flight](results/asof.md) | same answer twice **10/10** | `now()`-stamped rows: answer changed **10/10** |
 | [Snapshot pagination while restatements land](results/asof.md) | **0** rows off-snapshot | offset + `now` per page: 475 |
 | [Conversion precision](results/precision.md) (20k random conversions, 1999–2026 rates, 0.01..1e12) | **0** differ from exact rational reference | float64: 75 wrong (up to 95 minor units); cross rate rounded to 6 dp: 10,562 |
-| [Large paginated responses](results/latency.md) (191k rows, 1000-row pages) | keyset p99 **24 ms**; 8 threads: p99 **85 ms** at 251 req/s | `OFFSET`: p99 134 ms, growing with depth |
-| [Row-level security cost](results/rls.md) (in-database, 1000-row page) | +0.1 ms p50 with the `any(array(...))` policy | textbook `EXISTS` policy: +0.4 ms |
+| [Large paginated responses](results/latency.md) (191k rows, 1000-row pages) | keyset p99 **26 ms**; 8 threads: p99 **58 ms** at 331 req/s | `OFFSET`: p99 266 ms, growing with depth |
+| [Row-level security cost](results/rls.md) (in-database, 1000-row page) | +0.06 ms p50 (0.64 → 0.70 ms) with the `any(array(...))` policy | textbook `EXISTS` policy: +0.12 ms; both small at this size |
 | [Plausibility rule vs 16 years of ECB data](results/plausibility.md) | rejects 1 genuine day (CHF, 2015-01-15) | flat 10% rule: 10 days |
 | [Reconciliation ECB vs fawaz](results/recon.md) (50 days) | median 13.7 bps; 18 alerts, worst BRL 1,066 bps on a 10% move | — |
 | [MCP tools](results/mcp.md) | MCP client over stdio: convert / get_rate / provider_status; refused provider comes back as data | — |
 | Tests | 18 Python (incl. Postgres), 14 Java (incl. embedded Postgres 16 with RLS), 7 promtool alert tests | — |
+
+### CI (GitHub Actions, Linux) and Kubernetes (kind)
+
+The same benches on the Ubuntu runner (smaller N), and the kind deployment checked from inside the cluster:
+
+| What | Result |
+|---|---|
+| Tenant isolation, 10k requests | **0 leaks**; session-`SET` control: 137,215 (250 conversions stored under the wrong tenant) |
+| As-of | 0 wrong of 2,000 point + 333 conversion queries; repeatability 0/10 changed vs 10/10 for the `now()` control; pagination off-snapshot 0 vs 611 |
+| Precision, 10k conversions | 0 wrong; float64 39; 6-dp cross rate 5,300 |
+| Pagination, 191k rows | keyset 1000-row p99 **9.4 ms** vs `OFFSET` 64.3 ms; 8 threads p99 43.6 ms at 370 req/s |
+| RLS cost (in-database) | p50 0.54 → 0.59 ms (`any(array())`), 0.64 ms (`EXISTS`) |
+| kind: deploy | Postgres, ingester (migrations as init container), 2 API replicas, Jaeger, Prometheus: all ready 27 s after apply; live ECB history (187,846 rows) + fawaz ingested in-cluster |
+| kind: tenancy | 0 leaks over 3,000 requests across both replicas |
+| kind: latency (in-cluster client → Service) | keyset walk p99 12.1 ms; 8 threads p99 **68 ms** at 348 req/s; SLO error ratio after load 0.08% |
+| kind: observability | traces from `fxhub-api` and `fxhub-ingest` in Jaeger; JSON log lines carry `traceId` + `tenant`; 18 rules loaded, all scrape targets up |
+| kind: staleness drill | fawaz pointed at a dead address → `FxSourceStale` **firing after 104 s**, `/v1/providers` stale=true |
 
 ## Run it locally
 

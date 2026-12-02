@@ -67,8 +67,8 @@ advance watermark) -> reconcile.
   means NULL means no rows (fail closed).
 - **The bug I built a control for:** set the tenant with a session-level `set_config(..., false)` and run the query
   as a separate statement without a transaction. With a connection pool, the second statement may get a different
-  connection, one whose session setting belongs to whoever used it last. 20k concurrent requests: 6,884 leaked
-  rows, including 25 conversions *written* under another tenant (the column default and the RLS WITH CHECK both read
+  connection, one whose session setting belongs to whoever used it last. 20k concurrent requests: 4,584 leaked
+  rows (6,884 in another run), including 19 conversions *written* under another tenant (the column default and the RLS WITH CHECK both read
   the wrong session value, so both agree). The real code: one transaction, `set_config(..., true)` (transaction-local),
   every query inside it. 0 leaks.
 - Not-entitled looks exactly like not-found (404 / empty list), so the API does not leak which data exists.
@@ -94,7 +94,7 @@ advance watermark) -> reconcile.
 ## Pagination
 
 - Keyset on the index order `(rate_date, provider, quote)`: page N costs the same as page 1. Offset reads and throws
-  away N*limit rows. Measured full walk of 191k rows: keyset p99 24 ms at 1000 rows; offset p99 134 ms and growing
+  away N*limit rows. Measured full walk of 191k rows: keyset p99 26 ms at 1000 rows; offset p99 266 ms and growing
   with depth.
 - The cursor also pins the first page's as_of: a client paging while restatements land sees one consistent snapshot.
   Measured: 0 rows inconsistent with the snapshot across 20 walks during 510 restating ingests; the offset+now walk: 475.
@@ -117,11 +117,11 @@ advance watermark) -> reconcile.
 ## Numbers to know (local laptop unless marked CI)
 
 - Mutations: 53/53 harmful rejected, 12/12 harmless accepted, 0 bad rows; naive loader 675 wrong values.
-- Tenancy: 0 leaks over 20k requests / 829k rows; control 6,884.
+- Tenancy: 0 leaks over 20k requests / 829k rows; control 4,584-6,884 (varies run to run).
 - As-of: 3,000 point queries + 500 conversions, 0 wrong; repeatability control 10/10 vs 0/10.
 - Precision: 0 / 20,000; float64 75; 6-dp cross 10,562.
-- Pagination (191k rows): keyset 1000-row p99 24 ms vs offset 134 ms; 8 threads p99 85 ms at 251 req/s.
-- RLS cost inside Postgres: +0.1 ms p50 per 1000-row page (any(array)), +0.4 ms with the EXISTS form.
+- Pagination (191k rows): keyset 1000-row p99 26 ms vs offset 266 ms; 8 threads p99 58 ms at 331 req/s.
+- RLS cost inside Postgres: +0.06 ms p50 per 1000-row page (any(array)), +0.12 ms with the EXISTS form (earlier run: +0.1 / +0.4). Small either way.
 - Reconciliation: ECB vs fawaz median 13.7 bps same-day; 18 breaches in 50 days, worst BRL 1,066 bps on a 10% day.
 
 ## Likely hard questions

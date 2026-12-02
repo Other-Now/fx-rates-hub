@@ -122,15 +122,18 @@ def main() -> int:
     for svc in ("fxhub-api", "fxhub-ingest"):
         if svc not in services:
             failures.append(f"no traces from {svc}")
-    tr = httpx.get(f"{JAEGER}/api/traces", params={"service": "fxhub-api", "limit": 50, "lookback": "1h"}).json().get("data") or []
-    conv = [t for t in tr if any("conversions" in s["operationName"] and "post" in s["operationName"].lower() for s in t["spans"])]
-    if conv:
-        names = Counter(s["operationName"] for s in conv[0]["spans"])
-        out.append(f"One POST /v1/conversions trace: {len(conv[0]['spans'])} spans: {dict(names)}")
+    # Ask for the conversion operation directly: the load test's GETs crowd it out of "latest N traces".
+    ops = httpx.get(f"{JAEGER}/api/services/fxhub-api/operations").json().get("data") or []
+    op = next((o for o in ops if "conversions" in o and "post" in o.lower()), None)
+    tr = httpx.get(f"{JAEGER}/api/traces", params={"service": "fxhub-api", "operation": op, "limit": 5,
+                                                    "lookback": "1h"}).json().get("data") or [] if op else []
+    if tr:
+        names = Counter(s["operationName"] for s in tr[0]["spans"])
+        out.append(f"One `{op}` trace: {len(tr[0]['spans'])} spans: {dict(names)}")
         if not any("query" in n or "connection" in n or "result-set" in n for n in names):
             failures.append("no JDBC spans in conversion trace")
     else:
-        out.append("No POST /v1/conversions trace found in the last 50 fxhub-api traces.")
+        failures.append(f"no conversion trace (operations seen: {ops[:10]})")
     ti = httpx.get(f"{JAEGER}/api/traces", params={"service": "fxhub-ingest", "limit": 5, "lookback": "1h"}).json().get("data") or []
     if ti:
         out.append(f"One ingester trace: {sorted({s['operationName'] for s in ti[0]['spans']})}")

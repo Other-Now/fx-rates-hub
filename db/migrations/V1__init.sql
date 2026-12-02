@@ -140,7 +140,7 @@ alter table conversion enable row level security;
 alter table tenant enable row level security;
 
 -- `= any(array(...))` turns the entitlement lookup into an InitPlan, run once per query; the textbook
--- EXISTS form runs as a SubPlan. Measured cost on a 1000-row page: +0.1 ms vs +0.4 ms p50 (results/rls.md).
+-- EXISTS form runs as a SubPlan. Measured cost on a 1000-row page is small either way (results/rls.md).
 create policy entitled on fx_rate for select to fxhub_api
     using (provider = any (array(select e.provider from entitlement e where e.tenant_id = current_tenant())));
 create policy entitled on provider_status for select to fxhub_api

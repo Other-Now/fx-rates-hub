@@ -4,12 +4,10 @@
 
 | pagination | page size | pages | rows | p50 | p95 | p99 | max | last page |
 |---|---|---|---|---|---|---|---|---|
-| keyset cursor, RLS on | 100 | 1911 | 191098 | 5.5 | 9.5 | 14.4 | 34.2 | 4.9 |
-| keyset cursor, RLS on | 1000 | 192 | 191098 | 9.3 | 17.1 | 24.0 | 35.2 | 3.1 |
-| keyset cursor, RLS on | 5000 | 39 | 191098 | 31.8 | 42.0 | 44.1 | 45.4 | 10.2 |
-| offset, RLS on (control) | 1000 | 192 | 191098 | 48.2 | 105.9 | 133.6 | 144.0 | 79.8 |
-| offset, RLS on (control) | 5000 | 39 | 191098 | 73.2 | 107.9 | 145.1 | 158.3 | 96.5 |
-| keyset cursor, RLS bypassed (owner role) | 1000 | 192 | 191098 | 18.0 | 27.0 | 36.2 | 40.1 | 10.8 |
-| keyset cursor, RLS bypassed (owner role) | 5000 | 39 | 191098 | 46.5 | 67.9 | 79.1 | 82.1 | 19.1 |
+| keyset cursor, RLS on | 100 | 1911 | 191098 | 7.9 | 25.5 | 42.6 | 135.3 | 4.2 |
+| keyset cursor, RLS on | 1000 | 192 | 191098 | 12.3 | 20.7 | 25.6 | 89.5 | 6.1 |
+| keyset cursor, RLS on | 5000 | 39 | 191098 | 35.0 | 58.1 | 59.1 | 59.6 | 13.8 |
+| offset, RLS on (control) | 1000 | 192 | 191098 | 67.4 | 216.2 | 265.6 | 290.4 | 211.8 |
+| offset, RLS on (control) | 5000 | 39 | 191098 | 110.3 | 176.9 | 250.0 | 254.4 | 106.2 |
 
-Concurrent: 8 threads, random 1000-row pages for 60 s: 15068 requests (251 req/s, 251,042 rows/s); p50 28.0 ms, p95 55.6 ms, p99 **85.0 ms**, max 325.4 ms.
+Concurrent: 8 threads, random 1000-row pages for 60 s: 19881 requests (331 req/s, 331,290 rows/s); p50 21.5 ms, p95 37.8 ms, p99 **58.2 ms**, max 565.3 ms.

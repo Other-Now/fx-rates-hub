@@ -4,6 +4,6 @@ Listing query (1000 rows, random start date, as of now) on fxhub_lat, 195 measur
 
 | variant | p50 | p95 | p99 | plan nodes |
 |---|---|---|---|---|
-| owner (no RLS) | 1.31 | 2.40 | 3.11 | Limit > Result > Unique > Index Only Scan |
-| fxhub_api, any(array(...)) policy (shipped) | 1.42 | 2.06 | 3.06 | Limit > Bitmap Heap Scan (InitPlan 1 (returns $0)) > Bitmap Index Scan > Result > Unique > Index Only Scan |
-| fxhub_api, exists(...) policy | 1.68 | 2.30 | 2.72 | Limit > Result > Unique > Index Only Scan > Bitmap Heap Scan (SubPlan 2) > Bitmap Index Scan |
+| owner (no RLS) | 0.64 | 1.15 | 1.58 | Limit > Result > Unique > Index Only Scan |
+| fxhub_api, any(array(...)) policy (shipped) | 0.70 | 1.48 | 1.83 | Limit > Bitmap Heap Scan (InitPlan 1 (returns $0)) > Bitmap Index Scan > Result > Unique > Index Only Scan |
+| fxhub_api, exists(...) policy | 0.76 | 1.72 | 1.90 | Limit > Result > Unique > Index Only Scan > Bitmap Heap Scan (SubPlan 2) > Bitmap Index Scan |
