@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: fxhub-api
+  datasource:
+    # stringtype=unspecified: string parameters take the column's type instead of being sent as varchar
+    url: ${FXHUB_JDBC_URL:jdbc:postgresql://localhost:5433/fxhub?stringtype=unspecified}
+    username: ${FXHUB_DB_USER:fxhub_api}
+    password: ${FXHUB_DB_PASSWORD:fxhub_api}
+    hikari:
+      maximum-pool-size: ${FXHUB_POOL_SIZE:10}
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+fxhub:
+  cursor-secret: ${FXHUB_CURSOR_SECRET:dev-only-cursor-secret-change-me}
+  max-page-size: 5000
+  unsafe-session-tenant: false
+  offset-pagination: false
+  as-of-source: watermark
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  writer-with-order-by-keys: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+      export:
+        enabled: ${FXHUB_TRACING_EXPORT:false}
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 50ms,100ms,300ms,1s
+  observations:
+    key-values:
+      service: fxhub-api
+
+# JSON logs (Elastic Common Schema); trace and span ids come from the MDC that Micrometer Tracing fills.
+logging:
+  structured:
+    format:
+      console: ${FXHUB_LOG_FORMAT:ecs}
+
+jdbc:
+  datasource-proxy:
+    query:
+      enable-logging: false
+    include-parameter-values: false

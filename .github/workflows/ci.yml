@@ -1,0 +1,118 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FXHUB_PG_HOST: localhost
+  FXHUB_PG_PORT: "5432"
+  FXHUB_ADMIN_DB: postgresql://postgres:postgres@localhost:5432/postgres
+  FXHUB_OWNER_DSN_TEMPLATE: postgresql://fxhub:fxhub@localhost:5432/{db}
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: postgres}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e "ingest[dev]"
+      - name: roles
+        run: PGPASSWORD=postgres psql -h localhost -U postgres -f db/bootstrap.sql
+      - run: pytest -q ingest
+      - name: injected schema changes
+        run: |
+          FXHUB_RESULTS_DIR=results/ci python bench/schema_mutations.py
+          cat results/ci/schema_mutations.md >> "$GITHUB_STEP_SUMMARY"
+      - name: plausibility thresholds vs ECB history
+        run: FXHUB_RESULTS_DIR=results/ci python bench/plausibility.py
+
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: promtool
+        run: |
+          curl -sfL https://github.com/prometheus/prometheus/releases/download/v3.5.0/prometheus-3.5.0.linux-amd64.tar.gz \
+            | tar xz --strip-components=1 prometheus-3.5.0.linux-amd64/promtool
+          ./promtool check rules deploy/prometheus/rules.yml
+          (cd deploy/prometheus && ../../promtool test rules rules_test.yml)
+
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "21", cache: maven}
+      - name: unit + integration tests (embedded Postgres 16), OpenAPI drift check
+        run: mvn -B -f api verify
+      - uses: actions/upload-artifact@v4
+        with: {name: api-jar, path: api/target/fxhub-api.jar}
+
+  bench:
+    needs: [java, python]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: postgres}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+    env:
+      FXHUB_RESULTS_DIR: results/ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "21"}
+      - uses: actions/download-artifact@v4
+        with: {name: api-jar, path: api/target}
+      - run: pip install -e "ingest[dev,mcp]"
+      - run: PGPASSWORD=postgres psql -h localhost -U postgres -f db/bootstrap.sql
+      - run: python bench/tenancy.py 10000
+      - run: python bench/asof.py 150 2000
+      - run: python bench/precision.py 10000
+      - run: python bench/latency.py 30
+      - run: python bench/rls.py 200
+      - run: python bench/mcp_check.py
+      - name: summary
+        if: always()
+        run: for f in results/ci/*.md; do cat "$f" >> "$GITHUB_STEP_SUMMARY"; echo >> "$GITHUB_STEP_SUMMARY"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: bench-results, path: results/ci}
+
+  kind:
+    needs: [java]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: api-jar, path: api/target}
+      - uses: helm/kind-action@v1
+        with: {cluster_name: fxhub}
+      - name: deploy to kind and verify
+        run: bash deploy/kind/e2e.sh
+      - name: summary
+        if: always()
+        run: cat results/kind/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: diagnostics
+        if: failure()
+        run: |
+          kubectl -n fxhub get pods -o wide
+          kubectl -n fxhub describe pods | tail -100
+          kubectl -n fxhub logs deploy/fxhub-api --tail=100 || true
+          kubectl -n fxhub logs deploy/fxhub-ingest --all-containers --tail=100 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: kind-results, path: results/kind}

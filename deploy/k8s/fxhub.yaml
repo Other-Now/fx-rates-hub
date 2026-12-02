@@ -1,0 +1,202 @@
+# fx-rates-hub on Kubernetes (kind in CI). ConfigMaps `pg-bootstrap` and `prometheus-rules` are created from
+# db/bootstrap.sql and deploy/prometheus/rules.yml by deploy/kind/e2e.sh before this file is applied.
+apiVersion: v1
+kind: Secret
+metadata: {name: fxhub-secrets, namespace: fxhub}
+type: Opaque
+stringData:
+  postgres-password: lab-only-superuser
+  owner-dsn: postgresql://fxhub:fxhub@postgres:5432/fxhub
+  api-db-password: fxhub_api
+  cursor-secret: kind-lab-cursor-secret-0123456789
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: postgres, namespace: fxhub}
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata: {labels: {app: postgres}}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - {name: POSTGRES_PASSWORD, valueFrom: {secretKeyRef: {name: fxhub-secrets, key: postgres-password}}}
+          ports: [{containerPort: 5432}]
+          readinessProbe:
+            exec: {command: ["pg_isready", "-U", "postgres"]}
+            periodSeconds: 2
+          volumeMounts:
+            - {name: bootstrap, mountPath: /docker-entrypoint-initdb.d}
+      volumes:
+        - name: bootstrap
+          configMap: {name: pg-bootstrap}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: postgres, namespace: fxhub}
+spec:
+  selector: {app: postgres}
+  ports: [{port: 5432}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: fxhub-ingest, namespace: fxhub}
+spec:
+  replicas: 1                     # ingests are serialized by an advisory lock anyway
+  selector: {matchLabels: {app: fxhub-ingest}}
+  template:
+    metadata:
+      labels: {app: fxhub-ingest}
+    spec:
+      # Migrations run before the ingester starts; `fxhub migrate` is idempotent and takes an advisory lock.
+      initContainers:
+        - name: migrate
+          image: fxhub-ingest:dev
+          imagePullPolicy: Never
+          args: ["migrate"]
+          env:
+            - {name: FXHUB_DB, valueFrom: {secretKeyRef: {name: fxhub-secrets, key: owner-dsn}}}
+      containers:
+        - name: ingest
+          image: fxhub-ingest:dev
+          imagePullPolicy: Never
+          args: ["run", "--interval", "60", "--metrics-port", "9100"]
+          env:
+            - {name: FXHUB_DB, valueFrom: {secretKeyRef: {name: fxhub-secrets, key: owner-dsn}}}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://jaeger:4318"}
+            - {name: OTEL_SERVICE_NAME, value: fxhub-ingest}
+          ports: [{name: metrics, containerPort: 9100}]
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: fxhub-ingest-metrics, namespace: fxhub}
+spec:
+  clusterIP: None
+  selector: {app: fxhub-ingest}
+  ports: [{name: metrics, port: 9100}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: fxhub-api, namespace: fxhub}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: fxhub-api}}
+  template:
+    metadata:
+      labels: {app: fxhub-api}
+    spec:
+      containers:
+        - name: api
+          image: fxhub-api:dev
+          imagePullPolicy: Never
+          env:
+            - {name: FXHUB_JDBC_URL, value: "jdbc:postgresql://postgres:5432/fxhub?stringtype=unspecified"}
+            - {name: FXHUB_DB_USER, value: fxhub_api}
+            - {name: FXHUB_DB_PASSWORD, valueFrom: {secretKeyRef: {name: fxhub-secrets, key: api-db-password}}}
+            - {name: FXHUB_CURSOR_SECRET, valueFrom: {secretKeyRef: {name: fxhub-secrets, key: cursor-secret}}}
+            - {name: FXHUB_TRACING_EXPORT, value: "true"}
+            - {name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT, value: "http://jaeger:4318/v1/traces"}
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: http}
+            initialDelaySeconds: 60
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 250m, memory: 384Mi}
+            limits: {memory: 768Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: fxhub-api, namespace: fxhub}
+spec:
+  selector: {app: fxhub-api}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: fxhub-api-pods, namespace: fxhub}
+spec:
+  clusterIP: None                 # headless: Prometheus scrapes every pod via DNS SD
+  selector: {app: fxhub-api}
+  ports: [{name: http, port: 8080}]
+---
+# Jaeger all-in-one: OTLP in (4317 gRPC / 4318 HTTP), query API/UI on 16686. In-memory, lab only.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: jaeger, namespace: fxhub}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: jaeger}}
+  template:
+    metadata: {labels: {app: jaeger}}
+    spec:
+      containers:
+        - name: jaeger
+          image: jaegertracing/all-in-one:1.65.0
+          env: [{name: COLLECTOR_OTLP_ENABLED, value: "true"}]
+          ports: [{containerPort: 4318}, {containerPort: 16686}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: jaeger, namespace: fxhub}
+spec:
+  selector: {app: jaeger}
+  ports:
+    - {name: otlp-http, port: 4318}
+    - {name: query, port: 16686}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: prometheus-config, namespace: fxhub}
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 10s
+      evaluation_interval: 10s
+    rule_files: [/etc/prometheus/rules/rules.yml]
+    scrape_configs:
+      - job_name: fxhub-api
+        metrics_path: /actuator/prometheus
+        dns_sd_configs: [{names: [fxhub-api-pods.fxhub.svc.cluster.local], type: A, port: 8080}]
+      - job_name: fxhub-ingest
+        dns_sd_configs: [{names: [fxhub-ingest-metrics.fxhub.svc.cluster.local], type: A, port: 9100}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: prometheus, namespace: fxhub}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: prometheus}}
+  template:
+    metadata: {labels: {app: prometheus}}
+    spec:
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v3.5.0
+          args: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=1d"]
+          ports: [{containerPort: 9090}]
+          volumeMounts:
+            - {name: config, mountPath: /etc/prometheus/prometheus.yml, subPath: prometheus.yml}
+            - {name: rules, mountPath: /etc/prometheus/rules}
+      volumes:
+        - name: config
+          configMap: {name: prometheus-config}
+        - name: rules
+          configMap: {name: prometheus-rules}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: prometheus, namespace: fxhub}
+spec:
+  selector: {app: prometheus}
+  ports: [{port: 9090}]

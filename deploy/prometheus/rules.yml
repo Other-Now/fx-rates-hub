@@ -1,0 +1,84 @@
+# fx-rates-hub alerting.
+#
+# SLO (the one stated objective):
+#   99.5% of /v1 API requests over a rolling 30 days are answered without a server error (5xx)
+#   AND within 300 ms (server-side, http_server_requests histogram).
+#   Error budget: 0.5% of requests = ~3.6 h of total outage per 30 days.
+#
+# Alerting follows multi-window, multi-burn-rate (Google SRE workbook, ch. 5):
+#   page    when the last 1 h AND the last 5 m both burn > 14.4x  (2% of the monthly budget in 1 h)
+#   ticket  when the last 6 h AND the last 30 m both burn > 6x    (5% of the monthly budget in 6 h)
+# The short window makes the alert stop soon after the problem stops.
+
+groups:
+  - name: fxhub-slo-recording
+    rules:
+      - record: fxhub:api_requests:rate5m
+        expr: sum(rate(http_server_requests_seconds_count{job="fxhub-api", uri=~"/v1/.+"}[5m]))
+      - record: fxhub:api_good:rate5m
+        expr: sum(rate(http_server_requests_seconds_bucket{job="fxhub-api", uri=~"/v1/.+", le="0.3", status!~"5.."}[5m]))
+      - record: fxhub:api_requests:rate30m
+        expr: sum(rate(http_server_requests_seconds_count{job="fxhub-api", uri=~"/v1/.+"}[30m]))
+      - record: fxhub:api_good:rate30m
+        expr: sum(rate(http_server_requests_seconds_bucket{job="fxhub-api", uri=~"/v1/.+", le="0.3", status!~"5.."}[30m]))
+      - record: fxhub:api_requests:rate1h
+        expr: sum(rate(http_server_requests_seconds_count{job="fxhub-api", uri=~"/v1/.+"}[1h]))
+      - record: fxhub:api_good:rate1h
+        expr: sum(rate(http_server_requests_seconds_bucket{job="fxhub-api", uri=~"/v1/.+", le="0.3", status!~"5.."}[1h]))
+      - record: fxhub:api_requests:rate6h
+        expr: sum(rate(http_server_requests_seconds_count{job="fxhub-api", uri=~"/v1/.+"}[6h]))
+      - record: fxhub:api_good:rate6h
+        expr: sum(rate(http_server_requests_seconds_bucket{job="fxhub-api", uri=~"/v1/.+", le="0.3", status!~"5.."}[6h]))
+      - record: fxhub:slo_error_ratio:rate5m
+        expr: 1 - fxhub:api_good:rate5m / fxhub:api_requests:rate5m
+      - record: fxhub:slo_error_ratio:rate30m
+        expr: 1 - fxhub:api_good:rate30m / fxhub:api_requests:rate30m
+      - record: fxhub:slo_error_ratio:rate1h
+        expr: 1 - fxhub:api_good:rate1h / fxhub:api_requests:rate1h
+      - record: fxhub:slo_error_ratio:rate6h
+        expr: 1 - fxhub:api_good:rate6h / fxhub:api_requests:rate6h
+
+  - name: fxhub-alerts
+    rules:
+      - alert: FxApiSLOFastBurn
+        expr: fxhub:slo_error_ratio:rate1h > (14.4 * 0.005) and fxhub:slo_error_ratio:rate5m > (14.4 * 0.005)
+        labels: {severity: page}
+        annotations:
+          summary: "fxhub API burning its 30-day error budget 14x too fast"
+          description: "{{ $value | humanizePercentage }} of /v1 requests in the last 5 m were 5xx or slower than 300 ms (SLO: 0.5%)."
+
+      - alert: FxApiSLOSlowBurn
+        expr: fxhub:slo_error_ratio:rate6h > (6 * 0.005) and fxhub:slo_error_ratio:rate30m > (6 * 0.005)
+        labels: {severity: ticket}
+        annotations:
+          summary: "fxhub API burning its 30-day error budget 6x too fast"
+
+      # The stale flag already includes the provider's grace window (provider.stale_after, 30 h for daily
+      # sources), so a short `for` is enough. Same definition the API exposes on /v1/providers.
+      - alert: FxSourceStale
+        expr: max by (provider) (fx_provider_stale{job="fxhub-ingest"}) == 1
+        for: 1m
+        labels: {severity: ticket}
+        annotations:
+          summary: "FX source {{ $labels.provider }} is stale"
+          description: "No payload from {{ $labels.provider }} was accepted within its stale_after window. API responses still serve the last known rates; /v1/providers shows stale=true."
+
+      - alert: FxIngesterDown
+        expr: absent(up{job="fxhub-ingest"} == 1)
+        for: 5m
+        labels: {severity: ticket}
+        annotations:
+          summary: "fxhub ingester is not being scraped; staleness alerts cannot fire"
+
+      - alert: FxPayloadRejected
+        expr: increase(fx_rejected_payloads_total{job="fxhub-ingest"}[1h]) > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: "A {{ $labels.provider }} payload failed validation and was quarantined"
+          description: "Inspect rejected_payload; release with `fxhub release <id>` if the data is genuine."
+
+      - alert: FxReconciliationBreach
+        expr: increase(fx_recon_breaches_total{job="fxhub-ingest"}[1h]) > 0
+        labels: {severity: info}
+        annotations:
+          summary: "Providers disagree beyond threshold on at least one rate (see recon_alert)"

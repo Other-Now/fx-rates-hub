@@ -1,0 +1,124 @@
+# promtool test rules deploy/prometheus/rules_test.yml
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  # 10% of requests too slow for 2 h: 20x burn on every window -> page (and ticket).
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="fxhub-api", uri="/v1/rates", status="200"}'
+        values: '0+100x120'
+      - series: 'http_server_requests_seconds_bucket{job="fxhub-api", uri="/v1/rates", status="200", le="0.3"}'
+        values: '0+90x120'
+    alert_rule_test:
+      - eval_time: 70m
+        alertname: FxApiSLOFastBurn
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "fxhub API burning its 30-day error budget 14x too fast"
+              description: "10% of /v1 requests in the last 5 m were 5xx or slower than 300 ms (SLO: 0.5%)."
+
+  # 0.4% bad: inside the SLO, nothing fires.
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="fxhub-api", uri="/v1/rates", status="200"}'
+        values: '0+1000x400'
+      - series: 'http_server_requests_seconds_bucket{job="fxhub-api", uri="/v1/rates", status="200", le="0.3"}'
+        values: '0+996x400'
+    alert_rule_test:
+      - eval_time: 390m
+        alertname: FxApiSLOFastBurn
+        exp_alerts: []
+      - eval_time: 390m
+        alertname: FxApiSLOSlowBurn
+        exp_alerts: []
+
+  # 5xx count as bad even when fast; 4% errors for 7 h -> 8x burn: ticket, not page.
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="fxhub-api", uri="/v1/conversions", status="201"}'
+        values: '0+96x420'
+      - series: 'http_server_requests_seconds_bucket{job="fxhub-api", uri="/v1/conversions", status="201", le="0.3"}'
+        values: '0+96x420'
+      - series: 'http_server_requests_seconds_count{job="fxhub-api", uri="/v1/conversions", status="500"}'
+        values: '0+4x420'
+      - series: 'http_server_requests_seconds_bucket{job="fxhub-api", uri="/v1/conversions", status="500", le="0.3"}'
+        values: '0+4x420'
+    alert_rule_test:
+      - eval_time: 400m
+        alertname: FxApiSLOSlowBurn
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations:
+              summary: "fxhub API burning its 30-day error budget 6x too fast"
+      - eval_time: 400m
+        alertname: FxApiSLOFastBurn
+        exp_alerts: []
+
+  # Actuator and other non-/v1 traffic does not count toward the SLO.
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="fxhub-api", uri="/actuator/prometheus", status="200"}'
+        values: '0+100x120'
+      - series: 'http_server_requests_seconds_bucket{job="fxhub-api", uri="/actuator/prometheus", status="200", le="0.3"}'
+        values: '0+0x120'
+      - series: 'http_server_requests_seconds_count{job="fxhub-api", uri="/v1/rates", status="200"}'
+        values: '0+100x120'
+      - series: 'http_server_requests_seconds_bucket{job="fxhub-api", uri="/v1/rates", status="200", le="0.3"}'
+        values: '0+100x120'
+    alert_rule_test:
+      - eval_time: 70m
+        alertname: FxApiSLOFastBurn
+        exp_alerts: []
+
+  # Source staleness and ingester liveness.
+  - interval: 1m
+    input_series:
+      - series: 'fx_provider_stale{job="fxhub-ingest", instance="a", provider="erapi"}'
+        values: '0 0 1 1 1 1'
+      - series: 'fx_provider_stale{job="fxhub-ingest", instance="a", provider="ecb"}'
+        values: '0 0 0 0 0 0'
+      - series: 'up{job="fxhub-ingest", instance="a"}'
+        values: '1 1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: FxSourceStale
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: FxSourceStale
+        exp_alerts:
+          - exp_labels: {severity: ticket, provider: erapi}
+            exp_annotations:
+              summary: "FX source erapi is stale"
+              description: "No payload from erapi was accepted within its stale_after window. API responses still serve the last known rates; /v1/providers shows stale=true."
+      - eval_time: 5m
+        alertname: FxIngesterDown
+        exp_alerts: []
+
+  - interval: 1m
+    input_series:
+      - series: 'up{job="fxhub-ingest", instance="a"}'
+        values: '1 1 0 0 0 0 0 0 0 0'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: FxIngesterDown
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations:
+              summary: "fxhub ingester is not being scraped; staleness alerts cannot fire"
+
+  - interval: 1m
+    input_series:
+      - series: 'fx_rejected_payloads_total{job="fxhub-ingest", instance="a", provider="fawaz"}'
+        values: '0 0 1 1 1'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: FxPayloadRejected
+        exp_alerts:
+          - exp_labels: {severity: ticket, provider: fawaz, job: fxhub-ingest, instance: a}
+            exp_annotations:
+              summary: "A fawaz payload failed validation and was quarantined"
+              description: "Inspect rejected_payload; release with `fxhub release <id>` if the data is genuine."

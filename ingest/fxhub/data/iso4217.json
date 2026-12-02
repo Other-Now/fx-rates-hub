@@ -1,0 +1,1362 @@
+{
+"published": "2026-09-17",
+"currencies": {
+"ADP": {
+"minor": null,
+"active": false,
+"withdrawn": "2003-07"
+},
+"AED": {
+"minor": 2,
+"active": true
+},
+"AFA": {
+"minor": null,
+"active": false,
+"withdrawn": "2003-01"
+},
+"AFN": {
+"minor": 2,
+"active": true
+},
+"ALK": {
+"minor": null,
+"active": false,
+"withdrawn": "1989-12"
+},
+"ALL": {
+"minor": 2,
+"active": true
+},
+"AMD": {
+"minor": 2,
+"active": true
+},
+"ANG": {
+"minor": null,
+"active": false,
+"withdrawn": "2025-03"
+},
+"AOA": {
+"minor": 2,
+"active": true
+},
+"AOK": {
+"minor": null,
+"active": false,
+"withdrawn": "1991-03"
+},
+"AON": {
+"minor": null,
+"active": false,
+"withdrawn": "2000-02"
+},
+"AOR": {
+"minor": null,
+"active": false,
+"withdrawn": "2000-02"
+},
+"ARA": {
+"minor": null,
+"active": false,
+"withdrawn": "1992-01"
+},
+"ARP": {
+"minor": null,
+"active": false,
+"withdrawn": "1985-07"
+},
+"ARS": {
+"minor": 2,
+"active": true
+},
+"ARY": {
+"minor": null,
+"active": false,
+"withdrawn": "1989 to 1990"
+},
+"ATS": {
+"minor": null,
+"active": false,
+"withdrawn": "2002-03"
+},
+"AUD": {
+"minor": 2,
+"active": true
+},
+"AWG": {
+"minor": 2,
+"active": true
+},
+"AYM": {
+"minor": null,
+"active": false,
+"withdrawn": "2005-10"
+},
+"AZM": {
+"minor": null,
+"active": false,
+"withdrawn": "2005-12"
+},
+"AZN": {
+"minor": 2,
+"active": true
+},
+"BAD": {
+"minor": null,
+"active": false,
+"withdrawn": "1998-07"
+},
+"BAM": {
+"minor": 2,
+"active": true
+},
+"BBD": {
+"minor": 2,
+"active": true
+},
+"BDT": {
+"minor": 2,
+"active": true
+},
+"BEC": {
+"minor": null,
+"active": false,
+"withdrawn": "1990-03"
+},
+"BEF": {
+"minor": null,
+"active": false,
+"withdrawn": "2002-03"
+},
+"BEL": {
+"minor": null,
+"active": false,
+"withdrawn": "1990-03"
+},
+"BGJ": {
+"minor": null,
+"active": false,
+"withdrawn": "1989 to 1990"
+},
+"BGK": {
+"minor": null,
+"active": false,
+"withdrawn": "1989 to 1990"
+},
+"BGL": {
+"minor": null,
+"active": false,
+"withdrawn": "2003-11"
+},
+"BGN": {
+"minor": null,
+"active": false,
+"withdrawn": "2026-01"
+},
+"BHD": {
+"minor": 3,
+"active": true
+},
+"BIF": {
+"minor": 0,
+"active": true
+},
+"BMD": {
+"minor": 2,
+"active": true
+},
+"BND": {
+"minor": 2,
+"active": true
+},
+"BOB": {
+"minor": 2,
+"active": true
+},
+"BOP": {
+"minor": null,
+"active": false,
+"withdrawn": "1987-02"
+},
+"BOV": {
+"minor": 2,
+"active": true
+},
+"BRB": {
+"minor": null,
+"active": false,
+"withdrawn": "1986-03"
+},
+"BRC": {
+"minor": null,
+"active": false,
+"withdrawn": "1989-02"
+},
+"BRE": {
+"minor": null,
+"active": false,
+"withdrawn": "1993-03"
+},
+"BRL": {
+"minor": 2,
+"active": true
+},
+"BRN": {
+"minor": null,
+"active": false,
+"withdrawn": "1990-03"
+},
+"BRR": {
+"minor": null,
+"active": false,
+"withdrawn": "1994-07"
+},
+"BSD": {
+"minor": 2,
+"active": true
+},
+"BTN": {
+"minor": 2,
+"active": true
+},
+"BUK": {
+"minor": null,
+"active": false,
+"withdrawn": "1990-02"
+},
+"BWP": {
+"minor": 2,
+"active": true
+},
+"BYB": {
+"minor": null,
+"active": false,
+"withdrawn": "2001-01"
+},
+"BYN": {
+"minor": 2,
+"active": true
+},
+"BYR": {
+"minor": null,
+"active": false,
+"withdrawn": "2017-01"
+},
+"BZD": {
+"minor": 2,
+"active": true
+},
+"CAD": {
+"minor": 2,
+"active": true
+},
+"CDF": {
+"minor": 2,
+"active": true
+},
+"CHC": {
+"minor": null,
+"active": false,
+"withdrawn": "2004-11"
+},
+"CHE": {
+"minor": 2,
+"active": true
+},
+"CHF": {
+"minor": 2,
+"active": true
+},
+"CHW": {
+"minor": 2,
+"active": true
+},
+"CLF": {
+"minor": 4,
+"active": true
+},
+"CLP": {
+"minor": 0,
+"active": true
+},
+"CNY": {
+"minor": 2,
+"active": true
+},
+"COP": {
+"minor": 2,
+"active": true
+},
+"COU": {
+"minor": 2,
+"active": true
+},
+"CRC": {
+"minor": 2,
+"active": true
+},
+"CSD": {
+"minor": null,
+"active": false,
+"withdrawn": "2006-10"
+},
+"CSJ": {
+"minor": null,
+"active": false,
+"withdrawn": "1989 to 1990"
+},
+"CSK": {
+"minor": null,
+"active": false,
+"withdrawn": "1993-03"
+},
+"CUC": {
+"minor": null,
+"active": false,
+"withdrawn": "2021-06"
+},
+"CUP": {
+"minor": 2,
+"active": true
+},
+"CVE": {
+"minor": 2,
+"active": true
+},
+"CYP": {
+"minor": null,
+"active": false,
+"withdrawn": "2008-01"
+},
+"CZK": {
+"minor": 2,
+"active": true
+},
+"DDM": {
+"minor": null,
+"active": false,
+"withdrawn": "1990-07 to 1990-09"
+},
+"DEM": {
+"minor": null,
+"active": false,
+"withdrawn": "2002-03"
+},
+"DJF": {
+"minor": 0,
+"active": true
+},
+"DKK": {
+"minor": 2,
+"active": true
+},
+"DOP": {
+"minor": 2,
+"active": true
+},
+"DZD": {
+"minor": 2,
+"active": true
+},
+"ECS": {
+"minor": null,
+"active": false,
+"withdrawn": "2000-09"
+},
+"ECV": {
+"minor": null,
+"active": false,
+"withdrawn": "2000-09"
+},
+"EEK": {
+"minor": null,
+"active": false,
+"withdrawn": "2011-01"
+},
+"EGP": {
+"minor": 2,
+"active": true
+},
+"ERN": {
+"minor": 2,
+"active": true
+},
+"ESA": {
+"minor": null,
+"active": false,
+"withdrawn": "1978 to 1981"
+},
+"ESB": {
+"minor": null,
+"active": false,
+"withdrawn": "1994-12"
+},
+"ESP": {
+"minor": null,
+"active": false,
+"withdrawn": "2002-03"
+},
+"ETB": {
+"minor": 2,
+"active": true
+},
+"EUR": {
+"minor": 2,
+"active": true
+},
+"FIM": {
+"minor": null,
+"active": false,
+"withdrawn": "2002-03"
+},
+"FJD": {
+"minor": 2,
+"active": true
+},
+"FKP": {
+"minor": 2,
+"active": true
+},
+"FRF": {
+"minor": null,
+"active": false,
+"withdrawn": "2002-03"
+},
+"GBP": {
+"minor": 2,
+"active": true
+},
+"GEK": {
+"minor": null,
+"active": false,
+"withdrawn": "1995-10"
+},
+"GEL": {
+"minor": 2,
+"active": true
+},
+"GHC": {
+"minor": null,
+"active": false,
+"withdrawn": "2008-01"
+},
+"GHP": {
+"minor": null,
+"active": false,
+"withdrawn": "2007-06"
+},
+"GHS": {
+"minor": 2,
+"active": true
+},
+"GIP": {
+"minor": 2,
+"active": true
+},
+"GMD": {
+"minor": 2,
+"active": true
+},
+"GNE": {
+"minor": null,
+"active": false,
+"withdrawn": "1989-12"
+},
+"GNF": {
+"minor": 0,
+"active": true
+},
+"GNS": {
+"minor": null,
+"active": false,
+"withdrawn": "1986-02"
+},
+"GQE": {
+"minor": null,
+"active": false,
+"withdrawn": "1986-06"
+},
+"GRD": {
+"minor": null,
+"active": false,
+"withdrawn": "2002-03"
+},
+"GTQ": {
+"minor": 2,
+"active": true
+},
+"GWE": {
+"minor": null,
+"active": false,
+"withdrawn": "1978 to 1981"
+},
+"GWP": {
+"minor": null,
+"active": false,
+"withdrawn": "1997-05"
+},
+"GYD": {
+"minor": 2,
+"active": true
+},
+"HKD": {
+"minor": 2,
+"active": true
+},
+"HNL": {
+"minor": 2,
+"active": true
+},
+"HRD": {
+"minor": null,
+"active": false,
+"withdrawn": "1995-01"
+},
+"HRK": {
+"minor": null,
+"active": false,
+"withdrawn": "2015-06"
+},
+"HTG": {
+"minor": 2,
+"active": true
+},
+"HUF": {
+"minor": 2,
+"active": true
+},
+"IDR": {
+"minor": 2,
+"active": true
+},
+"IEP": {
+"minor": null,
+"active": false,
+"withdrawn": "2002-03"
+},
+"ILP": {
+"minor": null,
+"active": false,
+"withdrawn": "1978 to 1981"
+},
+"ILR": {
+"minor": null,
+"active": false,
+"withdrawn": "1989 to 1990"
+},
+"ILS": {
+"minor": 2,
+"active": true
+},
+"INR": {
+"minor": 2,
+"active": true
+},
+"IQD": {
+"minor": 3,
+"active": true
+},
+"IRR": {
+"minor": 2,
+"active": true
+},
+"ISJ": {
+"minor": null,
+"active": false,
+"withdrawn": "1989 to 1990"
+},
+"ISK": {
+"minor": 0,
+"active": true
+},
+"ITL": {
+"minor": null,
+"active": false,
+"withdrawn": "2002-03"
+},
+"JMD": {
+"minor": 2,
+"active": true
+},
+"JOD": {
+"minor": 3,
+"active": true
+},
+"JPY": {
+"minor": 0,
+"active": true
+},
+"KES": {
+"minor": 2,
+"active": true
+},
+"KGS": {
+"minor": 2,
+"active": true
+},
+"KHR": {
+"minor": 2,
+"active": true
+},
+"KMF": {
+"minor": 0,
+"active": true
+},
+"KPW": {
+"minor": 2,
+"active": true
+},
+"KRW": {
+"minor": 0,
+"active": true
+},
+"KWD": {
+"minor": 3,
+"active": true
+},
+"KYD": {
+"minor": 2,
+"active": true
+},
+"KZT": {
+"minor": 2,
+"active": true
+},
+"LAJ": {
+"minor": null,
+"active": false,
+"withdrawn": "1979-12"
+},
+"LAK": {
+"minor": 2,
+"active": true
+},
+"LBP": {
+"minor": 2,
+"active": true
+},
+"LKR": {
+"minor": 2,
+"active": true
+},
+"LRD": {
+"minor": 2,
+"active": true
+},
+"LSL": {
+"minor": 2,
+"active": true
+},
+"LSM": {
+"minor": null,
+"active": false,
+"withdrawn": "1985-05"
+},
+"LTL": {
+"minor": null,
+"active": false,
+"withdrawn": "2014-12"
+},
+"LTT": {
+"minor": null,
+"active": false,
+"withdrawn": "1993-07"
+},
+"LUC": {
+"minor": null,
+"active": false,
+"withdrawn": "1990-03"
+},
+"LUF": {
+"minor": null,
+"active": false,
+"withdrawn": "2002-03"
+},
+"LUL": {
+"minor": null,
+"active": false,
+"withdrawn": "1990-03"
+},
+"LVL": {
+"minor": null,
+"active": false,
+"withdrawn": "2014-01"
+},
+"LVR": {
+"minor": null,
+"active": false,
+"withdrawn": "1994-12"
+},
+"LYD": {
+"minor": 3,
+"active": true
+},
+"MAD": {
+"minor": 2,
+"active": true
+},
+"MDL": {
+"minor": 2,
+"active": true
+},
+"MGA": {
+"minor": 2,
+"active": true
+},
+"MGF": {
+"minor": null,
+"active": false,
+"withdrawn": "2004-12"
+},
+"MKD": {
+"minor": 2,
+"active": true
+},
+"MLF": {
+"minor": null,
+"active": false,
+"withdrawn": "1984-11"
+},
+"MMK": {
+"minor": 2,
+"active": true
+},
+"MNT": {
+"minor": 2,
+"active": true
+},
+"MOP": {
+"minor": 2,
+"active": true
+},
+"MRO": {
+"minor": null,
+"active": false,
+"withdrawn": "2017-12"
+},
+"MRU": {
+"minor": 2,
+"active": true
+},
+"MTL": {
+"minor": null,
+"active": false,
+"withdrawn": "2008-01"
+},
+"MTP": {
+"minor": null,
+"active": false,
+"withdrawn": "1983-06"
+},
+"MUR": {
+"minor": 2,
+"active": true
+},
+"MVQ": {
+"minor": null,
+"active": false,
+"withdrawn": "1989-12"
+},
+"MVR": {
+"minor": 2,
+"active": true
+},
+"MWK": {
+"minor": 2,
+"active": true
+},
+"MXN": {
+"minor": 2,
+"active": true
+},
+"MXP": {
+"minor": null,
+"active": false,
+"withdrawn": "1993-01"
+},
+"MXV": {
+"minor": 2,
+"active": true
+},
+"MYR": {
+"minor": 2,
+"active": true
+},
+"MZE": {
+"minor": null,
+"active": false,
+"withdrawn": "1978 to 1981"
+},
+"MZM": {
+"minor": null,
+"active": false,
+"withdrawn": "2006-06"
+},
+"MZN": {
+"minor": 2,
+"active": true
+},
+"NAD": {
+"minor": 2,
+"active": true
+},
+"NGN": {
+"minor": 2,
+"active": true
+},
+"NIC": {
+"minor": null,
+"active": false,
+"withdrawn": "1990-10"
+},
+"NIO": {
+"minor": 2,
+"active": true
+},
+"NLG": {
+"minor": null,
+"active": false,
+"withdrawn": "2002-03"
+},
+"NOK": {
+"minor": 2,
+"active": true
+},
+"NPR": {
+"minor": 2,
+"active": true
+},
+"NZD": {
+"minor": 2,
+"active": true
+},
+"OMR": {
+"minor": 3,
+"active": true
+},
+"PAB": {
+"minor": 2,
+"active": true
+},
+"PEH": {
+"minor": null,
+"active": false,
+"withdrawn": "1989 to 1990"
+},
+"PEI": {
+"minor": null,
+"active": false,
+"withdrawn": "1991-07"
+},
+"PEN": {
+"minor": 2,
+"active": true
+},
+"PES": {
+"minor": null,
+"active": false,
+"withdrawn": "1986-02"
+},
+"PGK": {
+"minor": 2,
+"active": true
+},
+"PHP": {
+"minor": 2,
+"active": true
+},
+"PKR": {
+"minor": 2,
+"active": true
+},
+"PLN": {
+"minor": 2,
+"active": true
+},
+"PLZ": {
+"minor": null,
+"active": false,
+"withdrawn": "1997-01"
+},
+"PTE": {
+"minor": null,
+"active": false,
+"withdrawn": "2002-03"
+},
+"PYG": {
+"minor": 0,
+"active": true
+},
+"QAR": {
+"minor": 2,
+"active": true
+},
+"RHD": {
+"minor": null,
+"active": false,
+"withdrawn": "1978 to 1981"
+},
+"ROK": {
+"minor": null,
+"active": false,
+"withdrawn": "1989 to 1990"
+},
+"ROL": {
+"minor": null,
+"active": false,
+"withdrawn": "2005-06"
+},
+"RON": {
+"minor": 2,
+"active": true
+},
+"RSD": {
+"minor": 2,
+"active": true
+},
+"RUB": {
+"minor": 2,
+"active": true
+},
+"RUR": {
+"minor": null,
+"active": false,
+"withdrawn": "1994-08"
+},
+"RWF": {
+"minor": 0,
+"active": true
+},
+"SAR": {
+"minor": 2,
+"active": true
+},
+"SBD": {
+"minor": 2,
+"active": true
+},
+"SCR": {
+"minor": 2,
+"active": true
+},
+"SDD": {
+"minor": null,
+"active": false,
+"withdrawn": "2007-07"
+},
+"SDG": {
+"minor": 2,
+"active": true
+},
+"SDP": {
+"minor": null,
+"active": false,
+"withdrawn": "1998-06"
+},
+"SEK": {
+"minor": 2,
+"active": true
+},
+"SGD": {
+"minor": 2,
+"active": true
+},
+"SHP": {
+"minor": 2,
+"active": true
+},
+"SIT": {
+"minor": null,
+"active": false,
+"withdrawn": "2007-01"
+},
+"SKK": {
+"minor": null,
+"active": false,
+"withdrawn": "2009-01"
+},
+"SLE": {
+"minor": 2,
+"active": true
+},
+"SLL": {
+"minor": null,
+"active": false,
+"withdrawn": "2023-12"
+},
+"SOS": {
+"minor": 2,
+"active": true
+},
+"SRD": {
+"minor": 2,
+"active": true
+},
+"SRG": {
+"minor": null,
+"active": false,
+"withdrawn": "2003-12"
+},
+"SSP": {
+"minor": 2,
+"active": true
+},
+"STD": {
+"minor": null,
+"active": false,
+"withdrawn": "2017-12"
+},
+"STN": {
+"minor": 2,
+"active": true
+},
+"SUR": {
+"minor": null,
+"active": false,
+"withdrawn": "1990-12"
+},
+"SVC": {
+"minor": 2,
+"active": true
+},
+"SYP": {
+"minor": 2,
+"active": true
+},
+"SZL": {
+"minor": 2,
+"active": true
+},
+"THB": {
+"minor": 2,
+"active": true
+},
+"TJR": {
+"minor": null,
+"active": false,
+"withdrawn": "2001-04"
+},
+"TJS": {
+"minor": 2,
+"active": true
+},
+"TMM": {
+"minor": null,
+"active": false,
+"withdrawn": "2009-01"
+},
+"TMT": {
+"minor": 2,
+"active": true
+},
+"TND": {
+"minor": 3,
+"active": true
+},
+"TOP": {
+"minor": 2,
+"active": true
+},
+"TPE": {
+"minor": null,
+"active": false,
+"withdrawn": "2002-11"
+},
+"TRL": {
+"minor": null,
+"active": false,
+"withdrawn": "2005-12"
+},
+"TRY": {
+"minor": 2,
+"active": true
+},
+"TTD": {
+"minor": 2,
+"active": true
+},
+"TWD": {
+"minor": 2,
+"active": true
+},
+"TZS": {
+"minor": 2,
+"active": true
+},
+"UAH": {
+"minor": 2,
+"active": true
+},
+"UAK": {
+"minor": null,
+"active": false,
+"withdrawn": "1996-09"
+},
+"UGS": {
+"minor": null,
+"active": false,
+"withdrawn": "1987-05"
+},
+"UGW": {
+"minor": null,
+"active": false,
+"withdrawn": "1989 to 1990"
+},
+"UGX": {
+"minor": 0,
+"active": true
+},
+"USD": {
+"minor": 2,
+"active": true
+},
+"USN": {
+"minor": 2,
+"active": true
+},
+"USS": {
+"minor": null,
+"active": false,
+"withdrawn": "2014-03"
+},
+"UYI": {
+"minor": 0,
+"active": true
+},
+"UYN": {
+"minor": null,
+"active": false,
+"withdrawn": "1989-12"
+},
+"UYP": {
+"minor": null,
+"active": false,
+"withdrawn": "1993-03"
+},
+"UYU": {
+"minor": 2,
+"active": true
+},
+"UYW": {
+"minor": 4,
+"active": true
+},
+"UZS": {
+"minor": 2,
+"active": true
+},
+"VEB": {
+"minor": null,
+"active": false,
+"withdrawn": "2008-01"
+},
+"VED": {
+"minor": 2,
+"active": true
+},
+"VEF": {
+"minor": null,
+"active": false,
+"withdrawn": "2011-12"
+},
+"VES": {
+"minor": 2,
+"active": true
+},
+"VNC": {
+"minor": null,
+"active": false,
+"withdrawn": "1989-1990"
+},
+"VND": {
+"minor": 0,
+"active": true
+},
+"VUV": {
+"minor": 0,
+"active": true
+},
+"WST": {
+"minor": 2,
+"active": true
+},
+"XAD": {
+"minor": 2,
+"active": true
+},
+"XAF": {
+"minor": 0,
+"active": true
+},
+"XAG": {
+"minor": null,
+"active": true
+},
+"XAU": {
+"minor": null,
+"active": true
+},
+"XBA": {
+"minor": null,
+"active": true
+},
+"XBB": {
+"minor": null,
+"active": true
+},
+"XBC": {
+"minor": null,
+"active": true
+},
+"XBD": {
+"minor": null,
+"active": true
+},
+"XCD": {
+"minor": 2,
+"active": true
+},
+"XCG": {
+"minor": 2,
+"active": true
+},
+"XDR": {
+"minor": null,
+"active": true
+},
+"XEU": {
+"minor": null,
+"active": false,
+"withdrawn": "1999-01"
+},
+"XFO": {
+"minor": null,
+"active": false,
+"withdrawn": "2006-10"
+},
+"XFU": {
+"minor": null,
+"active": false,
+"withdrawn": "2013-11"
+},
+"XOF": {
+"minor": 0,
+"active": true
+},
+"XPD": {
+"minor": null,
+"active": true
+},
+"XPF": {
+"minor": 0,
+"active": true
+},
+"XPT": {
+"minor": null,
+"active": true
+},
+"XRE": {
+"minor": null,
+"active": false,
+"withdrawn": "1999-11"
+},
+"XSU": {
+"minor": null,
+"active": true
+},
+"XTS": {
+"minor": null,
+"active": true
+},
+"XUA": {
+"minor": null,
+"active": true
+},
+"XXX": {
+"minor": null,
+"active": true
+},
+"YDD": {
+"minor": null,
+"active": false,
+"withdrawn": "1991-09"
+},
+"YER": {
+"minor": 2,
+"active": true
+},
+"YUD": {
+"minor": null,
+"active": false,
+"withdrawn": "1990-01"
+},
+"YUM": {
+"minor": null,
+"active": false,
+"withdrawn": "2003-07"
+},
+"YUN": {
+"minor": null,
+"active": false,
+"withdrawn": "1995-11"
+},
+"ZAL": {
+"minor": null,
+"active": false,
+"withdrawn": "1995-03"
+},
+"ZAR": {
+"minor": 2,
+"active": true
+},
+"ZMK": {
+"minor": null,
+"active": false,
+"withdrawn": "2012-12"
+},
+"ZMW": {
+"minor": 2,
+"active": true
+},
+"ZRN": {
+"minor": null,
+"active": false,
+"withdrawn": "1999-06"
+},
+"ZRZ": {
+"minor": null,
+"active": false,
+"withdrawn": "1994-02"
+},
+"ZWC": {
+"minor": null,
+"active": false,
+"withdrawn": "1989-12"
+},
+"ZWD": {
+"minor": null,
+"active": false,
+"withdrawn": "2006-08"
+},
+"ZWG": {
+"minor": 2,
+"active": true
+},
+"ZWL": {
+"minor": null,
+"active": false,
+"withdrawn": "2024-09"
+},
+"ZWN": {
+"minor": null,
+"active": false,
+"withdrawn": "2006-09"
+},
+"ZWR": {
+"minor": null,
+"active": false,
+"withdrawn": "2009-06"
+}
+}
+}

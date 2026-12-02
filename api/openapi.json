@@ -1,0 +1,466 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "description" : "FX reference rates with as-of (bitemporal) reads, decimal conversions, per-tenant entitlements. Rates and amounts are decimal strings. Errors are RFC 9457 problem+json.",
+    "title" : "fx-rates-hub",
+    "version" : "v1"
+  },
+  "security" : [ {
+    "apiKey" : [ ]
+  } ],
+  "paths" : {
+    "/v1/conversions" : {
+      "get" : {
+        "operationId" : "history",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 100
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConversionPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "This tenant's conversion history, newest first, keyset-paginated",
+        "tags" : [ "conversions" ]
+      },
+      "post" : {
+        "description" : "amount * q(to) / q(from), with q = units per 1 unit of the provider's base, rounded once to the target currency's ISO 4217 minor units.",
+        "operationId" : "convert",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConversionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Conversion"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Convert an amount; the result is recorded in the tenant's conversion history",
+        "tags" : [ "conversions" ]
+      }
+    },
+    "/v1/providers" : {
+      "get" : {
+        "description" : "stale = no payload accepted within the provider's stale_after window (fetch failures and rejected payloads both count as no payload).",
+        "operationId" : "list_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProviderStatus"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Providers this tenant is entitled to, with a stale flag",
+        "tags" : [ "providers" ]
+      }
+    },
+    "/v1/rates" : {
+      "get" : {
+        "description" : "Ordered by (date, provider, quote). Pass `next_cursor` back as `cursor` for the next page; the cursor pins the first page's as_of, so all pages read the same snapshot. The response's `as_of` is min(requested, publication watermark) and is repeatable. Rates are decimal strings.",
+        "operationId" : "list",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "provider",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "comma-separated ISO codes",
+          "in" : "query",
+          "name" : "quote",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "as_of",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 500
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RatePage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List rates as they were known at `as_of` (default: latest published), keyset-paginated",
+        "tags" : [ "rates" ]
+      }
+    },
+    "/v1/rates/{from}/{to}" : {
+      "get" : {
+        "description" : "Uses the latest business date on or before `date` (up to 7 days back). `rate` is informational (18 significant digits); conversions never use it.",
+        "operationId" : "pair",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "provider",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "ecb"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "as_of",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PairRate"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rate for one currency pair on a date, crossing through the provider's base (EUR or USD)",
+        "tags" : [ "rates" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "Conversion" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "string"
+          },
+          "asOf" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "from" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "rate" : {
+            "type" : "string"
+          },
+          "rateDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "result" : {
+            "type" : "string"
+          },
+          "rounding" : {
+            "type" : "string"
+          },
+          "to" : {
+            "type" : "string"
+          },
+          "via" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ConversionPage" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Conversion"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ConversionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "string",
+            "description" : "decimal string, at most the source currency's minor units",
+            "example" : 1250.5
+          },
+          "asOf" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "answer as known at this instant (default now)"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "business date (default today, UTC); the latest fix on or before it is used"
+          },
+          "from" : {
+            "type" : "string",
+            "example" : "GBP"
+          },
+          "provider" : {
+            "type" : "string",
+            "default" : "ecb"
+          },
+          "rounding" : {
+            "type" : "string",
+            "default" : "HALF_UP",
+            "enum" : [ "HALF_UP", "HALF_EVEN" ]
+          },
+          "to" : {
+            "type" : "string",
+            "example" : "JPY"
+          }
+        }
+      },
+      "LegView" : {
+        "type" : "object",
+        "properties" : {
+          "currency" : {
+            "type" : "string"
+          },
+          "rate" : {
+            "type" : "string"
+          },
+          "recordedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PairRate" : {
+        "type" : "object",
+        "properties" : {
+          "asOf" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "from" : {
+            "type" : "string"
+          },
+          "legs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LegView"
+            }
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "rate" : {
+            "type" : "string"
+          },
+          "rateDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "requestedDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string"
+          },
+          "via" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ProviderStatus" : {
+        "type" : "object",
+        "properties" : {
+          "base" : {
+            "type" : "string"
+          },
+          "consecutiveFailures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "lastError" : {
+            "type" : "string"
+          },
+          "lastSuccessAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "stale" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "RatePage" : {
+        "type" : "object",
+        "properties" : {
+          "asOf" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RateRow"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RateRow" : {
+        "type" : "object",
+        "properties" : {
+          "base" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "quote" : {
+            "type" : "string"
+          },
+          "rate" : {
+            "type" : "string"
+          },
+          "recordedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "apiKey" : {
+        "in" : "header",
+        "name" : "X-API-Key",
+        "type" : "apiKey"
+      }
+    }
+  }
+}
